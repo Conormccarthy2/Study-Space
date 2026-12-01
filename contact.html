@@ -9,7 +9,6 @@
     <script src="help.js" defer></script>
   </head>
   <body class="content-page contact-page">
-    <a href="#main">Skip to content</a>
     <!-- Navigation "Flower" Button-->
 
     <nav class="menu" aria-label="Site navigation">
@@ -37,7 +36,7 @@
     </nav>
 
     <!-- Contact details -->
-    <main id="main" tabindex="-1">
+    <main id="main">
       <header class="contact-heading">
         <h1>Contact us</h1>
         <p>
@@ -81,7 +80,12 @@
           <h2 id="contact-message-title">Send us a message</h2>
 
           <!-- Contact form -->
-          <form id="contact-form">
+          <form
+            id="contact-form"
+            action="mailto:mc.conor2@mail.dcu.ie"
+            method="post"
+            enctype="text/plain"
+          >
             <p>
               <label for="contact-name">Name</label>
               <input
@@ -122,11 +126,15 @@
             </p>
 
             <button type="submit">
-              Send message <span aria-hidden="true">→</span>
+              Open email draft <span aria-hidden="true">→</span>
             </button>
           </form>
 
-          <p id="contact-status" role="status"></p>
+          <p id="contact-status" role="status">
+            Review and send the message in your email app. You can also email
+            mc.conor2@mail.dcu.ie, antonina.brychcy2@mail.dcu.ie or
+            william.downey2@mail.dcu.ie directly.
+          </p>
         </section>
       </div>
     </main>

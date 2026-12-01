@@ -465,7 +465,37 @@
     if (!sessions && !focusMinutes && !weeklyTasks && !upcomingReminders)
       return;
 
+    const sampleButton = byId("load-sample-week");
+    const sampleRunKey = historyPrefix + "sample-week";
+    sampleButton.addEventListener("click", () => {
+      if (readStorage(sampleRunKey, null)) return render();
+      const now = Date.now();
+      const tasks = readStorage("todo-tasks", []);
+      tasks.push(
+        { text: "Review lecture notes", completed: true, completedAt: now },
+        { text: "Practise SQL queries", completed: true, completedAt: now },
+        { text: "Draft assignment outline", completed: false },
+      );
+      writeStorage("todo-tasks", tasks);
+
+      const tomorrow = localCalendarDay(new Date(now)) + 86_400_000;
+      const date = new Date(tomorrow).toISOString().slice(0, 10);
+      writeStorage(remindersKey, [
+        ...readReminders(),
+        { id: "sample-deadline", name: "Submit assignment outline", date },
+      ]);
+
+      const focusMs = 20 * 60_000;
+      writeStorage(workCompletionPrefix + now + ":sample-week", 20);
+      writeStorage(sampleRunKey, {
+        id: "sample-week", startedAt: now - focusMs, workSessions: 1, focusMs,
+      });
+      render();
+    });
+
     function render() {
+      sampleButton.disabled = Boolean(readStorage(sampleRunKey, null));
+      sampleButton.textContent = sampleButton.disabled ? "Sample week loaded" : "Load sample week";
       if (sessions || focusMinutes) {
         const stats = readWeeklyWorkStats();
         if (sessions) sessions.textContent = stats.completed;
@@ -590,7 +620,7 @@
   const links = document.querySelector(".menu #links");
   if (!toggle || !links) return;
 
-  const pages = links.querySelectorAll("a");
+  const pages = Array.from(links.querySelectorAll("a"));
   pages.forEach((page, index) => {
     const angle = -180 + (index * 180) / (pages.length - 1);
     page.style.setProperty("--desktop-angle", angle + "deg");
@@ -604,11 +634,26 @@
   }
 
   toggle.addEventListener("click", () => setOpen(links.inert));
-  links.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+  toggle.closest(".menu").addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    if (event.key === "Escape" && !links.inert) {
+      event.preventDefault();
       setOpen(false);
       toggle.focus();
+      return;
     }
+
+    // Enter and Space activate the native button. Arrows also move between links.
+    const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+    const backward = event.key === "ArrowLeft" || event.key === "ArrowUp";
+    if (!forward && !backward) return;
+
+    event.preventDefault();
+    setOpen(true);
+    const index = event.target === toggle && backward ? 0 : pages.indexOf(event.target);
+    const next = (index + (forward ? 1 : -1) + pages.length) % pages.length;
+    pages[next].focus();
   });
 })();
 {
